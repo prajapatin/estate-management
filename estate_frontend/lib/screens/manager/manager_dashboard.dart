@@ -121,54 +121,108 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
   void _showAssignDialog(BuildContext context, Complaint complaint, ComplaintProvider provider) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Assign Staff'),
-        content: FutureBuilder<List<User>>(
-          future: Provider.of<AuthProvider>(context, listen: false).fetchStaff(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SizedBox(height: 100, child: Center(child: CircularProgressIndicator()));
-            }
-            if (snapshot.hasError) {
-              return Text('Error: ${snapshot.error}');
-            }
-            final staffList = snapshot.data ?? [];
-            if (staffList.isEmpty) {
-              return const Text('No staff members found.');
-            }
+      builder: (context) => _AssignStaffDialog(complaint: complaint, provider: provider),
+    );
+  }
+}
 
-            return SizedBox(
-              width: double.maxFinite,
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: staffList.length,
-                itemBuilder: (context, index) {
-                  final staff = staffList[index];
-                  return ListTile(
-                    title: Text(staff.name),
-                    subtitle: Text(staff.email),
-                    onTap: () async {
-                      await provider.assignStaff(complaint.id, staff.id);
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Assigned to ${staff.name}')),
-                        );
-                      }
-                    },
-                  );
-                },
-              ),
-            );
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-        ],
+class _AssignStaffDialog extends StatefulWidget {
+  final Complaint complaint;
+  final ComplaintProvider provider;
+
+  const _AssignStaffDialog({required this.complaint, required this.provider});
+
+  @override
+  State<_AssignStaffDialog> createState() => _AssignStaffDialogState();
+}
+
+class _AssignStaffDialogState extends State<_AssignStaffDialog> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Assign Staff'),
+      content: FutureBuilder<List<User>>(
+        future: Provider.of<AuthProvider>(context, listen: false).fetchStaff(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const SizedBox(height: 100, child: Center(child: CircularProgressIndicator()));
+          }
+          if (snapshot.hasError) {
+            return Text('Error: ${snapshot.error}');
+          }
+          final staffList = snapshot.data ?? [];
+          if (staffList.isEmpty) {
+            return const Text('No staff members found.');
+          }
+
+          final filtered = staffList.where((s) {
+            final q = _query.toLowerCase();
+            return s.name.toLowerCase().contains(q) || s.email.toLowerCase().contains(q);
+          }).toList();
+
+          return SizedBox(
+            width: double.maxFinite,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _searchController,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search),
+                    hintText: 'Search staff...',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+                const SizedBox(height: 8),
+                Flexible(
+                  child: filtered.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text('No results found.'),
+                        )
+                      : ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            final staff = filtered[index];
+                            return ListTile(
+                              title: Text(staff.name),
+                              subtitle: Text(staff.email),
+                              onTap: () async {
+                                await widget.provider.assignStaff(widget.complaint.id, staff.id);
+                                if (context.mounted) {
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Assigned to ${staff.name}')),
+                                  );
+                                }
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ],
     );
   }
 }

@@ -18,7 +18,7 @@ public class LeaveController {
 
     private final LeaveService leaveService;
     private final UserService userService;
-
+    
     @PostMapping
     public ResponseEntity<LeaveRequest> requestLeave(@RequestBody LeaveRequest request) {
         // Ensure staff is set correctly from request body or context
