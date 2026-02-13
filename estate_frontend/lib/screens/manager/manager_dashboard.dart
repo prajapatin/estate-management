@@ -139,6 +139,13 @@ class _AssignStaffDialog extends StatefulWidget {
 class _AssignStaffDialogState extends State<_AssignStaffDialog> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  late final Future<List<User>> _staffFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _staffFuture = Provider.of<AuthProvider>(context, listen: false).fetchStaff();
+  }
 
   @override
   void dispose() {
@@ -151,7 +158,7 @@ class _AssignStaffDialogState extends State<_AssignStaffDialog> {
     return AlertDialog(
       title: const Text('Assign Staff'),
       content: FutureBuilder<List<User>>(
-        future: Provider.of<AuthProvider>(context, listen: false).fetchStaff(),
+        future: _staffFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const SizedBox(height: 100, child: Center(child: CircularProgressIndicator()));
