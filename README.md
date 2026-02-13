@@ -2,7 +2,7 @@
 
 A comprehensive Estate Management System designed to streamline interactions between Residents, Estate Managers, and Staff (Plumbers, Electricians, etc.). The system features automated complaint assignment based on staff skills and availability, along with attendance and leave management.
 
-## 🚀 Tech Stack
+## Tech Stack
 
 ### Backend
 - **Framework**: Java Spring Boot 3.5.0
@@ -16,7 +16,7 @@ A comprehensive Estate Management System designed to streamline interactions bet
 - **Routing**: GoRouter
 - **HTTP Client**: http package
 
-## ✨ Key Features
+## Key Features
 
 - **Role-Based Access Control**:
   - **Manager**: View all complaints, manage staff availability, approve/reject leave.
@@ -30,7 +30,7 @@ A comprehensive Estate Management System designed to streamline interactions bet
   - Staff can mark daily attendance.
   - Leave requests are tracked and managed by the Manager.
 
-## 🛠️ Setup & Installation
+## Setup & Installation
 
 ### Prerequisites
 - Java 21+
@@ -91,7 +91,7 @@ flutter pub get
 flutter run
 ```
 
-## 📡 API Endpoints (Brief)
+## API Endpoints (Brief)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -101,7 +101,7 @@ flutter run
 | POST | `/api/attendance` | Mark staff attendance |
 | GET | `/api/staff/skills/{skill}` | Find available staff by skill |
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 estate-management/
@@ -122,7 +122,7 @@ estate-management/
     └── pubspec.yaml
 ```
 
-## 🧪 Verification
+## Verification
 
 A shell script is provided in `estate-backend` to quickly verify core backend flows:
 
